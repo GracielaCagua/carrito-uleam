@@ -1,16 +1,27 @@
-import { supabase } from '../config/supabase.js';
+import { supabase } from '../config/supabase';
 
-export const getParadas = async () => {
+interface Parada {
+  id: string | number;
+  nombre: string;
+  latitud: number | string;
+  longitud: number | string;
+  descripcion?: string;
+  facultad?: string;
+  referencia?: string;
+  created_at?: string;
+}
+
+export const getParadas = async (): Promise<Parada[]> => {
   const { data, error } = await supabase
     .from('paradas')
     .select('*')
     .order('nombre', { ascending: true });
 
   if (error) throw error;
-  return data;
+  return data || [];
 };
 
-export const getParadaById = async (id) => {
+export const getParadaById = async (id: string | number): Promise<Parada> => {
   const { data, error } = await supabase
     .from('paradas')
     .select('*')
@@ -21,7 +32,7 @@ export const getParadaById = async (id) => {
   return data;
 };
 
-export const createParada = async (parada) => {
+export const createParada = async (parada: Omit<Parada, 'id' | 'created_at'>): Promise<Parada> => {
   const { data, error } = await supabase
     .from('paradas')
     .insert([parada])
@@ -32,7 +43,7 @@ export const createParada = async (parada) => {
   return data;
 };
 
-export const updateParada = async (id, parada) => {
+export const updateParada = async (id: string | number, parada: Partial<Parada>): Promise<Parada> => {
   const { data, error } = await supabase
     .from('paradas')
     .update(parada)
@@ -44,7 +55,7 @@ export const updateParada = async (id, parada) => {
   return data;
 };
 
-export const deleteParada = async (id) => {
+export const deleteParada = async (id: string | number): Promise<void> => {
   const { error } = await supabase
     .from('paradas')
     .delete()

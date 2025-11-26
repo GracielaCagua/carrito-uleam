@@ -1,7 +1,13 @@
 import L from 'leaflet';
 
 export class MapComponent {
-  constructor(containerId, center = [-0.9537, -80.7343], zoom = 15) {
+  containerId: string;
+  center: [number, number];
+  zoom: number;
+  map: any;
+  markers: any[];
+
+  constructor(containerId: string, center: [number, number] = [-0.9537, -80.7343], zoom = 15) {
     this.containerId = containerId;
     this.center = center;
     this.zoom = zoom;
@@ -10,11 +16,9 @@ export class MapComponent {
   }
 
   init() {
-    // Crear el mapa
-    this.map = L.map(this.containerId).setView(this.center, this.zoom);
+    this.map = (L as any).map(this.containerId).setView(this.center, this.zoom);
 
-    // Añadir capa de OpenStreetMap
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    (L as any).tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(this.map);
@@ -22,9 +26,9 @@ export class MapComponent {
     return this;
   }
 
-  addMarker(lat, lng, popupText, iconColor = 'blue') {
-    const marker = L.marker([lat, lng], {
-      icon: L.icon({
+  addMarker(lat: number, lng: number, popupText?: string, iconColor = 'blue') {
+    const marker = (L as any).marker([lat, lng], {
+      icon: (L as any).icon({
         iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${iconColor}.png`,
         shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
         iconSize: [25, 41],
@@ -42,14 +46,13 @@ export class MapComponent {
     return marker;
   }
 
-  addRoute(coordinates, color = '#3b82f6') {
-    const polyline = L.polyline(coordinates, {
+  addRoute(coordinates: any[], color = '#3b82f6') {
+    const polyline = (L as any).polyline(coordinates, {
       color: color,
       weight: 4,
       opacity: 0.7
     }).addTo(this.map);
 
-    // Ajustar vista para mostrar toda la ruta
     this.map.fitBounds(polyline.getBounds());
 
     return polyline;
@@ -60,7 +63,7 @@ export class MapComponent {
     this.markers = [];
   }
 
-  setView(lat, lng, zoom = this.zoom) {
+  setView(lat: number, lng: number, zoom = this.zoom) {
     this.map.setView([lat, lng], zoom);
   }
 

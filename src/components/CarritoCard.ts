@@ -1,4 +1,4 @@
-export function CarritoCard(carrito) {
+export function CarritoCard(carrito: { id: string | number; numero: number; estado: string; capacidad: number; descripcion?: string }) {
   return `
     <div class="card fade-in">
       <div class="flex-between mb-2">

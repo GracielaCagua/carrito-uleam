@@ -1,5 +1,5 @@
-import { Logo } from '../components/Logo.js';
-import { toggleTheme, getCurrentTheme } from '../utils/theme.js';
+import { Logo } from '../components/Logo';
+import { toggleTheme, getCurrentTheme } from '../utils/theme';
 
 export function LandingPage() {
   const currentTheme = getCurrentTheme();
@@ -221,8 +221,8 @@ export function LandingPage() {
 
 export function LandingPageEvents() {
   // Smooth scroll para los enlaces internos
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
+  document.querySelectorAll('a[href^="#"]').forEach((anchor: any) => {
+    anchor.addEventListener('click', function (e: any) {
       const href = this.getAttribute('href');
       
       // Si es una ruta del router (como #/login), no hacer scroll
@@ -234,8 +234,9 @@ export function LandingPageEvents() {
       e.preventDefault();
       const target = document.querySelector(href);
       if (target) {
-        const navHeight = document.querySelector('.landing-nav').offsetHeight;
-        const targetPosition = target.offsetTop - navHeight - 20;
+        const nav = document.querySelector('.landing-nav') as HTMLElement;
+        const navHeight = nav?.offsetHeight || 0;
+        const targetPosition = (target as HTMLElement).offsetTop - navHeight - 20;
         
         window.scrollTo({
           top: targetPosition,
@@ -252,15 +253,15 @@ export function LandingPageEvents() {
   };
 
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
+    entries.forEach((entry: IntersectionObserverEntry) => {
       if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
+        (entry.target as HTMLElement).style.opacity = '1';
+        (entry.target as HTMLElement).style.transform = 'translateY(0)';
       }
     });
   }, observerOptions);
 
-  document.querySelectorAll('.feature-card, .benefit-item').forEach(el => {
+  document.querySelectorAll('.feature-card, .benefit-item').forEach((el: any) => {
     el.style.opacity = '0';
     el.style.transform = 'translateY(20px)';
     el.style.transition = 'all 0.6s ease-out';
@@ -272,12 +273,12 @@ export function LandingPageEvents() {
   
   window.addEventListener('scroll', () => {
     if (window.scrollY > 100) {
-      nav.classList.add('scrolled');
+      nav?.classList.add('scrolled');
     } else {
-      nav.classList.remove('scrolled');
+      nav?.classList.remove('scrolled');
     }
   });
 }
 
 // Función global para toggle de tema
-window.toggleTheme = toggleTheme;
+(window as any).toggleTheme = toggleTheme;

@@ -1,14 +1,14 @@
-import { Navbar } from '../../components/Navbar.js';
-import { CarritoCard } from '../../components/CarritoCard.js';
-import { getCarritos } from '../../services/carritos.js';
-import { showLoading, closeLoading } from '../../utils/helpers.js';
+import { Navbar } from '../../components/Navbar';
+import { CarritoCard } from '../../components/CarritoCard';
+import { getCarritos } from '../../services/carritos';
+import { showLoading, closeLoading } from '../../utils/helpers';
 
 export async function Home() {
   showLoading();
   
   try {
     const carritos = await getCarritos();
-    const carritosActivos = carritos.filter(c => c.estado === 'activo');
+    const carritosActivos = carritos.filter((c: any) => c.estado === 'activo');
     
     closeLoading();
     
@@ -26,7 +26,7 @@ export async function Home() {
           </div>
         ` : `
           <div class="grid grid-cols-3">
-            ${carritosActivos.map(carrito => CarritoCard(carrito)).join('')}
+            ${carritosActivos.map((carrito: any) => CarritoCard(carrito)).join('')}
           </div>
         `}
       </div>

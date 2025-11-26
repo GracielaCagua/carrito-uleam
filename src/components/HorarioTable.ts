@@ -1,6 +1,6 @@
-import { formatTime, getDiasEspanol } from '../utils/helpers.js';
+import { formatTime, getDiasEspanol } from '../utils/helpers';
 
-export function HorarioTable(horarios) {
+export function HorarioTable(horarios: any[]) {
   if (!horarios || horarios.length === 0) {
     return `
       <div class="card">

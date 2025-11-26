@@ -1,23 +1,23 @@
-import { getCurrentUser, isAdmin } from './services/auth.js';
+import { getCurrentUser, isAdmin } from './services/auth';
 
 // Importar Landing Page
-import { LandingPage, LandingPageEvents } from './pages/LandingPage.js';
+import { LandingPage, LandingPageEvents } from './pages/LandingPage';
 
 // Importar páginas de autenticación
-import { Login, LoginEvents } from './pages/Login.js';
+import { Login, LoginEvents } from './pages/Login';
 
 // Importar páginas de usuario
-import { Home, HomeEvents } from './pages/user/Home.js';
-import { DetalleCarrito, DetalleCarritoEvents } from './pages/user/DetalleCarrito.js';
+import { Home, HomeEvents } from './pages/user/Home';
+import { DetalleCarrito, DetalleCarritoEvents } from './pages/user/DetalleCarrito';
 
 // Importar páginas de admin
-import { Dashboard, DashboardEvents } from './pages/admin/Dashboard.js';
-import { GestionCarritos, GestionCarritosEvents } from './pages/admin/GestionCarritos.js';
-import { GestionParadas, GestionParadasEvents } from './pages/admin/GestionParadas.js';
-import { GestionRutas, GestionRutasEvents } from './pages/admin/GestionRutas.js';
-import { GestionHorarios, GestionHorariosEvents } from './pages/admin/GestionHorarios.js';
+import { Dashboard, DashboardEvents } from './pages/admin/Dashboard';
+import { GestionCarritos, GestionCarritosEvents } from './pages/admin/GestionCarritos';
+import { GestionParadas, GestionParadasEvents } from './pages/admin/GestionParadas';
+import { GestionRutas, GestionRutasEvents } from './pages/admin/GestionRutas';
+import { GestionHorarios, GestionHorariosEvents } from './pages/admin/GestionHorarios';
 
-const routes = {
+const routes: any = {
   '/': { 
     component: LandingPage, 
     events: LandingPageEvents,
@@ -72,18 +72,18 @@ const routes = {
   }
 };
 
-function matchRoute(path) {
+function matchRoute(path: string): any {
   for (const route in routes) {
     const routePattern = route.replace(/:[^\s/]+/g, '([\\w-]+)');
     const regex = new RegExp(`^${routePattern}$`);
     const match = path.match(regex);
     
     if (match) {
-      const params = {};
+      const params: any = {};
       const paramNames = route.match(/:[^\s/]+/g);
       
       if (paramNames) {
-        paramNames.forEach((name, index) => {
+        paramNames.forEach((name: string, index: number) => {
           params[name.slice(1)] = match[index + 1];
         });
       }
@@ -106,15 +106,17 @@ export async function router() {
   window.scrollTo(0, 0);
   
   if (!matched) {
-    app.innerHTML = `
-      <div class="container" style="margin-top: 3rem;">
-        <div class="card text-center">
-          <h1 style="font-size: 3rem; margin-bottom: 1rem;">404</h1>
-          <p style="color: #94a3b8; margin-bottom: 1.5rem;">Página no encontrada</p>
-          <a href="#/" class="btn btn-primary">Volver al inicio</a>
+    if (app) {
+      app.innerHTML = `
+        <div class="container" style="margin-top: 3rem;">
+          <div class="card text-center">
+            <h1 style="font-size: 3rem; margin-bottom: 1rem;">404</h1>
+            <p style="color: #94a3b8; margin-bottom: 1.5rem;">Página no encontrada</p>
+            <a href="#/" class="btn btn-primary">Volver al inicio</a>
+          </div>
         </div>
-      </div>
-    `;
+      `;
+    }
     return;
   }
   
@@ -160,7 +162,9 @@ export async function router() {
       html = await route.component();
     }
     
-    app.innerHTML = html;
+    if (app) {
+      app.innerHTML = html;
+    }
     
     // Ejecutar eventos
     if (route.events) {
@@ -170,18 +174,20 @@ export async function router() {
         await route.events();
       }
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error en router:', error);
-    app.innerHTML = `
-      <div class="container" style="margin-top: 3rem;">
-        <div class="card text-center">
-          <h1 style="color: #ef4444;">Error</h1>
-          <p style="color: #94a3b8; margin-bottom: 1rem;">Ha ocurrido un error al cargar la página</p>
-          <p style="color: #64748b; font-size: 0.875rem; margin-bottom: 1.5rem;">${error.message}</p>
-          <a href="#/" class="btn btn-primary">Volver al inicio</a>
+    if (app) {
+      app.innerHTML = `
+        <div class="container" style="margin-top: 3rem;">
+          <div class="card text-center">
+            <h1 style="color: #ef4444;">Error</h1>
+            <p style="color: #94a3b8; margin-bottom: 1rem;">Ha ocurrido un error al cargar la página</p>
+            <p style="color: #64748b; font-size: 0.875rem; margin-bottom: 1.5rem;">${error.message}</p>
+            <a href="#/" class="btn btn-primary">Volver al inicio</a>
+          </div>
         </div>
-      </div>
-    `;
+      `;
+    }
   }
 }
 

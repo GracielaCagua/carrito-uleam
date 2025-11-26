@@ -1,6 +1,30 @@
-import { supabase } from '../config/supabase.js';
+import { supabase } from '../config/supabase';
 
-export const getRutas = async () => {
+interface Parada {
+  id: string | number;
+  nombre: string;
+  latitud: number;
+  longitud: number;
+  descripcion?: string;
+}
+
+interface RutaParada {
+  id: string | number;
+  orden: number;
+  tiempo_estimado_minutos: number;
+  paradas: Parada;
+}
+
+interface Ruta {
+  id: string | number;
+  nombre: string;
+  descripcion?: string;
+  color?: string;
+  ruta_paradas?: RutaParada[];
+  created_at?: string;
+}
+
+export const getRutas = async (): Promise<Ruta[]> => {
   const { data, error } = await supabase
     .from('rutas')
     .select(`
@@ -15,10 +39,10 @@ export const getRutas = async () => {
     .order('nombre', { ascending: true });
 
   if (error) throw error;
-  return data;
+  return data || [];
 };
 
-export const getRutaById = async (id) => {
+export const getRutaById = async (id: string | number): Promise<Ruta> => {
   const { data, error } = await supabase
     .from('rutas')
     .select(`
@@ -42,7 +66,7 @@ export const getRutaById = async (id) => {
   return data;
 };
 
-export const createRuta = async (ruta) => {
+export const createRuta = async (ruta: Omit<Ruta, 'id' | 'created_at' | 'ruta_paradas'>): Promise<Ruta> => {
   const { data, error } = await supabase
     .from('rutas')
     .insert([ruta])
@@ -53,7 +77,7 @@ export const createRuta = async (ruta) => {
   return data;
 };
 
-export const updateRuta = async (id, ruta) => {
+export const updateRuta = async (id: string | number, ruta: Partial<Ruta>): Promise<Ruta> => {
   const { data, error } = await supabase
     .from('rutas')
     .update(ruta)
@@ -65,7 +89,7 @@ export const updateRuta = async (id, ruta) => {
   return data;
 };
 
-export const deleteRuta = async (id) => {
+export const deleteRuta = async (id: string | number): Promise<void> => {
   const { error } = await supabase
     .from('rutas')
     .delete()
@@ -74,7 +98,7 @@ export const deleteRuta = async (id) => {
   if (error) throw error;
 };
 
-export const addParadaToRuta = async (rutaId, paradaId, orden, tiempoEstimado = 5) => {
+export const addParadaToRuta = async (rutaId: string | number, paradaId: string | number, orden: number, tiempoEstimado = 5): Promise<RutaParada> => {
   const { data, error } = await supabase
     .from('ruta_paradas')
     .insert([{
@@ -90,7 +114,7 @@ export const addParadaToRuta = async (rutaId, paradaId, orden, tiempoEstimado = 
   return data;
 };
 
-export const removeParadaFromRuta = async (rutaParadaId) => {
+export const removeParadaFromRuta = async (rutaParadaId: string | number): Promise<void> => {
   const { error } = await supabase
     .from('ruta_paradas')
     .delete()

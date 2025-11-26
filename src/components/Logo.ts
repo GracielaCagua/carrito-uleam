@@ -1,11 +1,12 @@
-export function Logo({ size = 'medium' }) {
+export function Logo(options: { size?: 'small' | 'medium' | 'large' } = {}) {
+  const { size = 'medium' } = options;
   const sizes = {
     small: { width: '40px', fontSize: '1rem' },
     medium: { width: '60px', fontSize: '1.25rem' },
     large: { width: '80px', fontSize: '1.5rem' }
-  };
+  } as const;
   
-  const currentSize = sizes[size] || sizes.medium;
+  const currentSize = (sizes as any)[size] || sizes.medium;
   
   return `
     <div class="logo-container" style="display: flex; align-items: center; gap: 0.75rem;">

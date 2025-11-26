@@ -1,8 +1,10 @@
-import { login } from '../services/auth.js';
-import { supabase } from '../config/supabase.js';
-import { showAlert } from '../utils/helpers.js';
-import { toggleTheme, getCurrentTheme } from '../utils/theme.js';
-import { Logo } from '../components/Logo.js';
+import { login } from '../services/auth';
+import { supabase } from '../config/supabase';
+import { showAlert } from '../utils/helpers';
+import { toggleTheme, getCurrentTheme } from '../utils/theme';
+import { Logo } from '../components/Logo';
+
+declare const Swal: any;
 
 export function Login() {
   const currentTheme = getCurrentTheme();
@@ -209,8 +211,10 @@ export function LoginEvents() {
   loginForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     
-    const email = document.getElementById('loginEmail').value;
-    const password = document.getElementById('loginPassword').value;
+    const loginEmail = document.getElementById('loginEmail') as HTMLInputElement;
+    const loginPassword = document.getElementById('loginPassword') as HTMLInputElement;
+    const email = loginEmail.value;
+    const password = loginPassword.value;
     
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -229,7 +233,7 @@ export function LoginEvents() {
       } else {
         window.location.hash = '#/home';
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error al iniciar sesión:', error);
       showAlert('Error', 'Credenciales incorrectas. Verifica tu correo y contraseña.', 'error');
     }
@@ -240,13 +244,18 @@ export function LoginEvents() {
   registerForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     
-    const name = document.getElementById('registerName').value;
-    const email = document.getElementById('registerEmail').value;
-    const password = document.getElementById('registerPassword').value;
-    const passwordConfirm = document.getElementById('registerPasswordConfirm').value;
-    const acceptTerms = document.getElementById('acceptTerms').checked;
+    const registerName = document.getElementById('registerName') as HTMLInputElement;
+    const registerEmail = document.getElementById('registerEmail') as HTMLInputElement;
+    const registerPassword = document.getElementById('registerPassword') as HTMLInputElement;
+    const registerPasswordConfirm = document.getElementById('registerPasswordConfirm') as HTMLInputElement;
+    const acceptTerms = document.getElementById('acceptTerms') as HTMLInputElement;
     
-    if (!acceptTerms) {
+    const name = registerName.value;
+    const email = registerEmail.value;
+    const password = registerPassword.value;
+    const passwordConfirm = registerPasswordConfirm.value;
+    
+    if (!acceptTerms.checked) {
       showAlert('Error', 'Debes aceptar los términos y condiciones', 'warning');
       return;
     }
@@ -293,10 +302,10 @@ export function LoginEvents() {
         'success'
       );
       
-      switchToLogin();
-      document.getElementById('loginEmail').value = email;
+      (window as any).switchToLogin();
+      (document.getElementById('loginEmail') as HTMLInputElement).value = email;
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error al registrar:', error);
       
       if (error.message.includes('already registered')) {
@@ -310,7 +319,8 @@ export function LoginEvents() {
   // Password strength
   const passwordInput = document.getElementById('registerPassword');
   passwordInput?.addEventListener('input', (e) => {
-    const password = e.target.value;
+    const target = e.target as HTMLInputElement;
+    const password = target.value;
     const strengthDiv = document.getElementById('passwordStrength');
     
     let strength = 0;
@@ -342,34 +352,46 @@ export function LoginEvents() {
         break;
     }
     
-    strengthDiv.innerHTML = password.length > 0 
-      ? `<small style="color: ${color};">Seguridad: ${text}</small>`
-      : '';
+    if (strengthDiv) {
+      strengthDiv.innerHTML = password.length > 0 
+        ? `<small style="color: ${color};">Seguridad: ${text}</small>`
+        : '';
+    }
   });
 }
 
 // Funciones globales
-window.switchToLogin = () => {
-  document.getElementById('loginForm').style.display = 'block';
-  document.getElementById('registerForm').style.display = 'none';
-  document.getElementById('loginTab').classList.add('active');
-  document.getElementById('registerTab').classList.remove('active');
+(window as any).switchToLogin = () => {
+  const loginForm = document.getElementById('loginForm') as HTMLFormElement;
+  const registerForm = document.getElementById('registerForm') as HTMLFormElement;
+  const loginTab = document.getElementById('loginTab');
+  const registerTab = document.getElementById('registerTab');
+  
+  loginForm.style.display = 'block';
+  registerForm.style.display = 'none';
+  loginTab?.classList.add('active');
+  registerTab?.classList.remove('active');
 };
 
-window.switchToRegister = () => {
-  document.getElementById('loginForm').style.display = 'none';
-  document.getElementById('registerForm').style.display = 'block';
-  document.getElementById('loginTab').classList.remove('active');
-  document.getElementById('registerTab').classList.add('active');
+(window as any).switchToRegister = () => {
+  const loginForm = document.getElementById('loginForm') as HTMLFormElement;
+  const registerForm = document.getElementById('registerForm') as HTMLFormElement;
+  const loginTab = document.getElementById('loginTab');
+  const registerTab = document.getElementById('registerTab');
+  
+  loginForm.style.display = 'none';
+  registerForm.style.display = 'block';
+  loginTab?.classList.remove('active');
+  registerTab?.classList.add('active');
 };
 
-window.togglePassword = (inputId) => {
-  const input = document.getElementById(inputId);
+(window as any).togglePassword = (inputId: string) => {
+  const input = document.getElementById(inputId) as HTMLInputElement;
   const type = input.type === 'password' ? 'text' : 'password';
   input.type = type;
 };
 
-window.showRecoverPassword = async () => {
+(window as any).showRecoverPassword = async () => {
   const { value: email } = await Swal.fire({
     title: 'Recuperar Contraseña',
     input: 'email',
@@ -382,7 +404,7 @@ window.showRecoverPassword = async () => {
     color: 'var(--text-primary)',
     confirmButtonColor: '#3b82f6',
     cancelButtonColor: '#6b7280',
-    inputValidator: (value) => {
+    inputValidator: (value: string) => {
       if (!value) {
         return 'Debes ingresar un correo';
       }
@@ -412,4 +434,4 @@ window.showRecoverPassword = async () => {
   }
 };
 
-window.toggleTheme = toggleTheme;
+(window as any).toggleTheme = toggleTheme;

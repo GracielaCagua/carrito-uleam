@@ -1,5 +1,5 @@
 import './style.css';
-import { initRouter } from './router.js';
+import { initRouter } from './router';
 
 // Inicializar la aplicación
 document.addEventListener('DOMContentLoaded', () => {

@@ -1,10 +1,10 @@
-import { Navbar } from '../../components/Navbar.js';
-import { MapComponent } from '../../components/Map.js';
-import { getRutas, createRuta, updateRuta, deleteRuta, addParadaToRuta, removeParadaFromRuta } from '../../services/rutas.js';
-import { getParadas } from '../../services/paradas.js';
-import { showAlert, showConfirm, showLoading, closeLoading } from '../../utils/helpers.js';
+import { Navbar } from '../../components/Navbar';
+import { MapComponent } from '../../components/Map';
+import { getRutas, createRuta, updateRuta, deleteRuta, addParadaToRuta, removeParadaFromRuta } from '../../services/rutas';
+import { getParadas } from '../../services/paradas';
+import { showAlert, showConfirm, showLoading, closeLoading } from '../../utils/helpers';
 
-let rutaEdit = null;
+let rutaEdit: string | number | null = null;
 
 export async function GestionRutas() {
   showLoading();
@@ -29,7 +29,7 @@ export async function GestionRutas() {
           </div>
         ` : `
           <div class="grid grid-cols-1">
-            ${rutas.map(ruta => `
+            ${rutas.map((ruta: any) => `
               <div class="card">
                 <div class="flex-between mb-2">
                   <h3 class="card-title">${ruta.nombre}</h3>
@@ -55,7 +55,7 @@ export async function GestionRutas() {
                   <div class="mt-2">
                     <strong style="color: #cbd5e1;">Recorrido:</strong>
                     <ol style="margin-top: 0.5rem; padding-left: 1.5rem; color: #94a3b8;">
-                      ${ruta.ruta_paradas.map(rp => `
+                      ${ruta.ruta_paradas.map((rp: any) => `
                         <li>${rp.paradas.nombre} (${rp.tiempo_estimado_minutos} min)</li>
                       `).join('')}
                     </ol>
@@ -133,9 +133,9 @@ export async function GestionRutasEvents() {
     e.preventDefault();
     
     const data = {
-      nombre: document.getElementById('nombre').value,
-      descripcion: document.getElementById('descripcion').value,
-      color: document.getElementById('color').value
+      nombre: (document.getElementById('nombre') as HTMLInputElement).value,
+      descripcion: (document.getElementById('descripcion') as HTMLTextAreaElement).value,
+      color: (document.getElementById('color') as HTMLInputElement).value
     };
     
     try {
@@ -156,35 +156,44 @@ export async function GestionRutasEvents() {
   });
 }
 
-window.openRutaModal = () => {
+(window as any).openRutaModal = () => {
   rutaEdit = null;
-  document.getElementById('modalTitle').textContent = 'Nueva Ruta';
-  document.getElementById('rutaForm').reset();
-  document.getElementById('rutaModal').style.display = 'flex';
+  const modalTitle = document.getElementById('modalTitle');
+  const form = document.getElementById('rutaForm') as HTMLFormElement;
+  const modal = document.getElementById('rutaModal') as HTMLDivElement;
+  
+  if (modalTitle) modalTitle.textContent = 'Nueva Ruta';
+  if (form) form.reset();
+  if (modal) modal.style.display = 'flex';
 };
 
-window.closeRutaModal = () => {
-  document.getElementById('rutaModal').style.display = 'none';
+(window as any).closeRutaModal = () => {
+  const modal = document.getElementById('rutaModal') as HTMLDivElement;
+  if (modal) modal.style.display = 'none';
 };
 
-window.editRuta = async (id) => {
+(window as any).editRuta = async (id: string | number) => {
   try {
     const { getRutaById } = await import('../../services/rutas.js');
     const ruta = await getRutaById(id);
     
     rutaEdit = id;
-    document.getElementById('modalTitle').textContent = 'Editar Ruta';
-    document.getElementById('nombre').value = ruta.nombre;
-    document.getElementById('descripcion').value = ruta.descripcion || '';
-    document.getElementById('color').value = ruta.color || '#3b82f6';
-    document.getElementById('rutaModal').style.display = 'flex';
+    const modalTitle = document.getElementById('modalTitle');
+    if (modalTitle) modalTitle.textContent = 'Editar Ruta';
+    
+    (document.getElementById('nombre') as HTMLInputElement).value = ruta.nombre;
+    (document.getElementById('descripcion') as HTMLTextAreaElement).value = ruta.descripcion || '';
+    (document.getElementById('color') as HTMLInputElement).value = ruta.color || '#3b82f6';
+    
+    const modal = document.getElementById('rutaModal') as HTMLDivElement;
+    if (modal) modal.style.display = 'flex';
   } catch (error) {
     console.error('Error:', error);
     showAlert('Error', 'No se pudo cargar la ruta', 'error');
   }
 };
 
-window.deleteRutaConfirm = async (id) => {
+(window as any).deleteRutaConfirm = async (id: string | number) => {
   const confirmed = await showConfirm(
     '¿Eliminar ruta?',
     'Esta acción eliminará también todas las paradas asociadas'
@@ -202,21 +211,24 @@ window.deleteRutaConfirm = async (id) => {
   }
 };
 
-window.verRutaDetalle = async (id) => {
+(window as any).verRutaDetalle = async (id: string | number) => {
   try {
     const { getRutaById } = await import('../../services/rutas.js');
     const ruta = await getRutaById(id);
     
-    document.getElementById('rutaDetalleTitle').textContent = ruta.nombre;
-    document.getElementById('rutaDetalleModal').style.display = 'flex';
+    const titleEl = document.getElementById('rutaDetalleTitle');
+    const modalEl = document.getElementById('rutaDetalleModal') as HTMLDivElement;
+    
+    if (titleEl) titleEl.textContent = ruta.nombre;
+    if (modalEl) modalEl.style.display = 'flex';
     
     setTimeout(() => {
       const mapDetalle = new MapComponent('mapRutaDetalle').init();
       
       if (ruta.ruta_paradas && ruta.ruta_paradas.length > 0) {
-        const coordinates = [];
+        const coordinates: any[] = [];
         
-        ruta.ruta_paradas.forEach((rp, index) => {
+        ruta.ruta_paradas.forEach((rp: any, index: number) => {
           const parada = rp.paradas;
           const lat = parseFloat(parada.latitud);
           const lng = parseFloat(parada.longitud);
@@ -242,6 +254,7 @@ window.verRutaDetalle = async (id) => {
   }
 };
 
-window.closeRutaDetalleModal = () => {
-  document.getElementById('rutaDetalleModal').style.display = 'none';
+(window as any).closeRutaDetalleModal = () => {
+  const modal = document.getElementById('rutaDetalleModal') as HTMLDivElement;
+  if (modal) modal.style.display = 'none';
 };

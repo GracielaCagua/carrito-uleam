@@ -1,8 +1,8 @@
-import { Navbar } from '../../components/Navbar.js';
-import { getCarritos, createCarrito, updateCarrito, deleteCarrito } from '../../services/carritos.js';
-import { showAlert, showConfirm, showLoading, closeLoading } from '../../utils/helpers.js';
+import { Navbar } from '../../components/Navbar';
+import { getCarritos, createCarrito, updateCarrito, deleteCarrito } from '../../services/carritos';
+import { showAlert, showConfirm, showLoading, closeLoading } from '../../utils/helpers';
 
-let carritoEdit = null;
+let carritoEdit: string | number | null = null;
 
 export async function GestionCarritos() {
   showLoading();
@@ -38,7 +38,7 @@ export async function GestionCarritos() {
                 </tr>
               </thead>
               <tbody>
-                ${carritos.map(carrito => `
+                ${carritos.map((carrito: any) => `
                   <tr>
                     <td><strong>#${carrito.numero}</strong></td>
                     <td>${carrito.capacidad} personas</td>
@@ -127,10 +127,10 @@ export async function GestionCarritosEvents() {
     e.preventDefault();
     
     const data = {
-      numero: parseInt(document.getElementById('numero').value),
-      capacidad: parseInt(document.getElementById('capacidad').value),
-      estado: document.getElementById('estado').value,
-      descripcion: document.getElementById('descripcion').value
+      numero: parseInt((document.getElementById('numero') as HTMLInputElement).value),
+      capacidad: parseInt((document.getElementById('capacidad') as HTMLInputElement).value),
+      estado: (document.getElementById('estado') as HTMLSelectElement).value,
+      descripcion: (document.getElementById('descripcion') as HTMLTextAreaElement).value
     };
     
     try {
@@ -152,36 +152,45 @@ export async function GestionCarritosEvents() {
 }
 
 // Funciones globales
-window.openCarritoModal = () => {
+(window as any).openCarritoModal = () => {
   carritoEdit = null;
-  document.getElementById('modalTitle').textContent = 'Nuevo Carrito';
-  document.getElementById('carritoForm').reset();
-  document.getElementById('carritoModal').style.display = 'flex';
+  const modalTitle = document.getElementById('modalTitle');
+  const form = document.getElementById('carritoForm') as HTMLFormElement;
+  const modal = document.getElementById('carritoModal') as HTMLDivElement;
+  
+  if (modalTitle) modalTitle.textContent = 'Nuevo Carrito';
+  if (form) form.reset();
+  if (modal) modal.style.display = 'flex';
 };
 
-window.closeCarritoModal = () => {
-  document.getElementById('carritoModal').style.display = 'none';
+(window as any).closeCarritoModal = () => {
+  const modal = document.getElementById('carritoModal') as HTMLDivElement;
+  if (modal) modal.style.display = 'none';
 };
 
-window.editCarrito = async (id) => {
+(window as any).editCarrito = async (id: string | number) => {
   try {
     const { getCarritoById } = await import('../../services/carritos.js');
     const carrito = await getCarritoById(id);
     
     carritoEdit = id;
-    document.getElementById('modalTitle').textContent = 'Editar Carrito';
-    document.getElementById('numero').value = carrito.numero;
-    document.getElementById('capacidad').value = carrito.capacidad;
-    document.getElementById('estado').value = carrito.estado;
-    document.getElementById('descripcion').value = carrito.descripcion || '';
-    document.getElementById('carritoModal').style.display = 'flex';
+    const modalTitle = document.getElementById('modalTitle');
+    if (modalTitle) modalTitle.textContent = 'Editar Carrito';
+    
+    (document.getElementById('numero') as HTMLInputElement).value = String(carrito.numero);
+    (document.getElementById('capacidad') as HTMLInputElement).value = String(carrito.capacidad);
+    (document.getElementById('estado') as HTMLSelectElement).value = carrito.estado;
+    (document.getElementById('descripcion') as HTMLTextAreaElement).value = carrito.descripcion || '';
+    
+    const modal = document.getElementById('carritoModal') as HTMLDivElement;
+    if (modal) modal.style.display = 'flex';
   } catch (error) {
     console.error('Error:', error);
     showAlert('Error', 'No se pudo cargar el carrito', 'error');
   }
 };
 
-window.deleteCarritoConfirm = async (id) => {
+(window as any).deleteCarritoConfirm = async (id: string | number) => {
   const confirmed = await showConfirm(
     '¿Eliminar carrito?',
     'Esta acción no se puede deshacer'

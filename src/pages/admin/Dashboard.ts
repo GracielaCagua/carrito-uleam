@@ -1,9 +1,9 @@
-import { Navbar } from '../../components/Navbar.js';
-import { getCarritos } from '../../services/carritos.js';
-import { getParadas } from '../../services/paradas.js';
-import { getRutas } from '../../services/rutas.js';
-import { getHorarios } from '../../services/horarios.js';
-import { showLoading, closeLoading } from '../../utils/helpers.js';
+import { Navbar } from '../../components/Navbar';
+import { getCarritos } from '../../services/carritos';
+import { getParadas } from '../../services/paradas';
+import { getRutas } from '../../services/rutas';
+import { getHorarios } from '../../services/horarios';
+import { showLoading, closeLoading } from '../../utils/helpers';
 
 export async function Dashboard() {
   showLoading();
@@ -16,7 +16,7 @@ export async function Dashboard() {
       getHorarios()
     ]);
     
-    const carritosActivos = carritos.filter(c => c.estado === 'activo').length;
+    const carritosActivos = carritos.filter((c: any) => c.estado === 'activo').length;
     
     closeLoading();
     

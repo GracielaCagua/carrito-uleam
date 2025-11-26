@@ -1,14 +1,10 @@
-import { getCurrentUser, logout, isAdmin } from '../services/auth.js';
-import { toggleTheme, getCurrentTheme } from '../utils/theme.js';
+import { getCurrentUser, logout, isAdmin } from '../services/auth';
+import { toggleTheme, getCurrentTheme } from '../utils/theme';
 
 export function Navbar() {
   const user = getCurrentUser();
   const currentTheme = getCurrentTheme();
   
-  const handleLogout = () => {
-    logout();
-  };
-
   return `
     <nav class="navbar">
       <div class="navbar-content">
@@ -57,5 +53,5 @@ export function Navbar() {
 }
 
 // Hacer funciones globales
-window.logout = logout;
-window.toggleTheme = toggleTheme;
+(window as any).logout = logout;
+(window as any).toggleTheme = toggleTheme;

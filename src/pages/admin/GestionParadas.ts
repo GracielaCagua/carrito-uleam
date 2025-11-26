@@ -1,11 +1,11 @@
-import { Navbar } from '../../components/Navbar.js';
-import { MapComponent } from '../../components/Map.js';
-import { getParadas, createParada, updateParada, deleteParada } from '../../services/paradas.js';
-import { showAlert, showConfirm, showLoading, closeLoading } from '../../utils/helpers.js';
+import { Navbar } from '../../components/Navbar';
+import { MapComponent } from '../../components/Map';
+import { getParadas, createParada, updateParada, deleteParada } from '../../services/paradas';
+import { showAlert, showConfirm, showLoading, closeLoading } from '../../utils/helpers';
 
-let paradaEdit = null;
-let mapSelector = null;
-let selectedLocation = null;
+let paradaEdit: string | number | null = null;
+let mapSelector: any = null;
+let selectedLocation: any = null;
 
 export async function GestionParadas() {
   showLoading();
@@ -40,7 +40,7 @@ export async function GestionParadas() {
                   </tr>
                 </thead>
                 <tbody>
-                  ${paradas.map(parada => `
+                  ${paradas.map((parada: any) => `
                     <tr>
                       <td><strong>${parada.nombre}</strong></td>
                       <td>${parada.facultad || '-'}</td>
@@ -131,7 +131,7 @@ export async function GestionParadasEvents() {
     const paradas = await getParadas();
     const mapParadas = new MapComponent('mapParadas').init();
     
-    paradas.forEach(parada => {
+    paradas.forEach((parada: any) => {
       mapParadas.addMarker(
         parseFloat(parada.latitud),
         parseFloat(parada.longitud),
@@ -149,8 +149,8 @@ export async function GestionParadasEvents() {
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     
-    const latitud = document.getElementById('latitud').value;
-    const longitud = document.getElementById('longitud').value;
+    const latitud = (document.getElementById('latitud') as HTMLInputElement).value;
+    const longitud = (document.getElementById('longitud') as HTMLInputElement).value;
     
     if (!latitud || !longitud) {
       showAlert('Error', 'Debes seleccionar una ubicación en el mapa', 'warning');
@@ -158,9 +158,9 @@ export async function GestionParadasEvents() {
     }
     
     const data = {
-      nombre: document.getElementById('nombre').value,
-      facultad: document.getElementById('facultad').value || null,
-      referencia: document.getElementById('referencia').value || null,
+      nombre: (document.getElementById('nombre') as HTMLInputElement).value,
+      facultad: (document.getElementById('facultad') as HTMLInputElement).value || null,
+      referencia: (document.getElementById('referencia') as HTMLTextAreaElement).value || null,
       latitud: parseFloat(latitud),
       longitud: parseFloat(longitud)
     };
@@ -183,15 +183,22 @@ export async function GestionParadasEvents() {
   });
 }
 
-window.openParadaModal = () => {
+(window as any).openParadaModal = () => {
   paradaEdit = null;
   selectedLocation = null;
-  document.getElementById('modalTitle').textContent = 'Nueva Parada';
-  document.getElementById('paradaForm').reset();
-  document.getElementById('latitud').value = '';
-  document.getElementById('longitud').value = '';
-  document.getElementById('coordsDisplay').textContent = '';
-  document.getElementById('paradaModal').style.display = 'flex';
+  const modalTitle = document.getElementById('modalTitle');
+  const form = document.getElementById('paradaForm') as HTMLFormElement;
+  const modal = document.getElementById('paradaModal') as HTMLDivElement;
+  const latitud = document.getElementById('latitud') as HTMLInputElement;
+  const longitud = document.getElementById('longitud') as HTMLInputElement;
+  const coordsDisplay = document.getElementById('coordsDisplay');
+  
+  if (modalTitle) modalTitle.textContent = 'Nueva Parada';
+  if (form) form.reset();
+  if (latitud) latitud.value = '';
+  if (longitud) longitud.value = '';
+  if (coordsDisplay) coordsDisplay.textContent = '';
+  if (modal) modal.style.display = 'flex';
   
   setTimeout(() => {
     if (mapSelector) {
@@ -199,12 +206,15 @@ window.openParadaModal = () => {
     }
     mapSelector = new MapComponent('mapSelector', [-0.9537, -80.7343], 15).init();
     
-    mapSelector.map.on('click', (e) => {
+    mapSelector.map.on('click', (e: any) => {
       selectedLocation = e.latlng;
-      document.getElementById('latitud').value = e.latlng.lat;
-      document.getElementById('longitud').value = e.latlng.lng;
-      document.getElementById('coordsDisplay').textContent = 
-        `📍 Coordenadas: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+      (document.getElementById('latitud') as HTMLInputElement).value = e.latlng.lat;
+      (document.getElementById('longitud') as HTMLInputElement).value = e.latlng.lng;
+      const display = document.getElementById('coordsDisplay');
+      if (display) {
+        display.textContent = 
+          `📍 Coordenadas: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+      }
       
       mapSelector.clearMarkers();
       mapSelector.addMarker(e.latlng.lat, e.latlng.lng, 'Ubicación seleccionada', 'red');
@@ -212,53 +222,65 @@ window.openParadaModal = () => {
   }, 100);
 };
 
-window.closeParadaModal = () => {
-  document.getElementById('paradaModal').style.display = 'none';
+(window as any).closeParadaModal = () => {
+  const modal = document.getElementById('paradaModal') as HTMLDivElement;
+  if (modal) modal.style.display = 'none';
   if (mapSelector) {
     mapSelector.destroy();
     mapSelector = null;
   }
 };
 
-window.editParada = async (id) => {
+(window as any).editParada = async (id: string | number) => {
   try {
     const { getParadaById } = await import('../../services/paradas.js');
     const parada = await getParadaById(id);
     
     paradaEdit = id;
-    document.getElementById('modalTitle').textContent = 'Editar Parada';
-    document.getElementById('nombre').value = parada.nombre;
-    document.getElementById('facultad').value = parada.facultad || '';
-    document.getElementById('referencia').value = parada.referencia || '';
-    document.getElementById('latitud').value = parada.latitud;
-    document.getElementById('longitud').value = parada.longitud;
-    document.getElementById('coordsDisplay').textContent = 
-      `📍 Coordenadas: ${parada.latitud}, ${parada.longitud}`;
-    document.getElementById('paradaModal').style.display = 'flex';
+    const modalTitle = document.getElementById('modalTitle');
+    if (modalTitle) modalTitle.textContent = 'Editar Parada';
+    
+    (document.getElementById('nombre') as HTMLInputElement).value = parada.nombre;
+    (document.getElementById('facultad') as HTMLInputElement).value = parada.facultad || '';
+    (document.getElementById('referencia') as HTMLTextAreaElement).value = parada.referencia || '';
+    (document.getElementById('latitud') as HTMLInputElement).value = String(parada.latitud);
+    (document.getElementById('longitud') as HTMLInputElement).value = String(parada.longitud);
+    
+    const coordsDisplay = document.getElementById('coordsDisplay');
+    if (coordsDisplay) {
+      coordsDisplay.textContent = 
+        `📍 Coordenadas: ${parada.latitud}, ${parada.longitud}`;
+    }
+    
+    const modal = document.getElementById('paradaModal') as HTMLDivElement;
+    if (modal) modal.style.display = 'flex';
     
     setTimeout(() => {
       if (mapSelector) {
         mapSelector.destroy();
       }
       mapSelector = new MapComponent('mapSelector', 
-        [parseFloat(parada.latitud), parseFloat(parada.longitud)], 16).init();
+        [parseFloat(String(parada.latitud)), parseFloat(String(parada.longitud))], 16).init();
       
       mapSelector.addMarker(
-        parseFloat(parada.latitud),
-        parseFloat(parada.longitud),
+        parseFloat(String(parada.latitud)),
+        parseFloat(String(parada.longitud)),
         'Ubicación actual',
         'red'
       );
       
-      mapSelector.map.on('click', (e) => {
+      mapSelector.map.on('click', (e: any) => {
         selectedLocation = e.latlng;
-        document.getElementById('latitud').value = e.latlng.lat;
-        document.getElementById('longitud').value = e.latlng.lng;
-        document.getElementById('coordsDisplay').textContent = 
-          `📍 Coordenadas: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+        (document.getElementById('latitud') as HTMLInputElement).value = e.latlng.lat;
+        (document.getElementById('longitud') as HTMLInputElement).value = e.latlng.lng;
+        const display = document.getElementById('coordsDisplay');
+        if (display) {
+          display.textContent = 
+            `📍 Coordenadas: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+        }
         
         mapSelector.clearMarkers();
-        mapSelector.addMarker(e.latlng.lat, e.latlng.lng, 'Nueva ubicación', 'red');
+        mapSelector.addMarker(e.latlng.lat, e.latlng.lng, 'Ubicación seleccionada', 'red');
       });
     }, 100);
   } catch (error) {
@@ -267,7 +289,7 @@ window.editParada = async (id) => {
   }
 };
 
-window.deleteParadaConfirm = async (id) => {
+(window as any).deleteParadaConfirm = async (id: string | number) => {
   const confirmed = await showConfirm(
     '¿Eliminar parada?',
     'Esta acción no se puede deshacer'

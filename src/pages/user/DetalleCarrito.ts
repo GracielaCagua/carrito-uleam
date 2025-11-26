@@ -1,14 +1,14 @@
-import { Navbar } from '../../components/Navbar.js';
-import { HorarioTable } from '../../components/HorarioTable.js';
-import { MapComponent } from '../../components/Map.js';
-import { getCarritoById } from '../../services/carritos.js';
-import { getHorariosByCarrito, getPosicionCarrito } from '../../services/horarios.js';
-import { getRutas } from '../../services/rutas.js';
-import { showLoading, closeLoading } from '../../utils/helpers.js';
+import { Navbar } from '../../components/Navbar';
+import { HorarioTable } from '../../components/HorarioTable';
+import { MapComponent } from '../../components/Map';
+import { getCarritoById } from '../../services/carritos';
+import { getHorariosByCarrito, getPosicionCarrito } from '../../services/horarios';
+import { getRutas } from '../../services/rutas';
+import { showLoading, closeLoading } from '../../utils/helpers';
 
-let map = null;
+let map: any = null;
 
-export async function DetalleCarrito(id) {
+export async function DetalleCarrito(id: string | number) {
   showLoading();
   
   try {
@@ -56,7 +56,7 @@ export async function DetalleCarrito(id) {
                 🗺️ ${horarios[0].rutas.nombre}
               </h2>
               <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-                ${horarios[0].rutas.descripcion || 'Recorrido por el campus universitario'}
+                ${(horarios[0].rutas as any)?.descripcion || 'Recorrido por el campus universitario'}
               </p>
               
               <!-- Mapa Grande del Campus -->
@@ -165,7 +165,7 @@ export async function DetalleCarrito(id) {
   }
 }
 
-export async function DetalleCarritoEvents(id) {
+export async function DetalleCarritoEvents(id: string | number) {
   try {
     const [carrito, horarios, posicion] = await Promise.all([
       getCarritoById(id),
@@ -178,13 +178,13 @@ export async function DetalleCarritoEvents(id) {
     // ============================================
     if (document.getElementById('mapUbicacion')) {
       // Centro del campus ULEAM en Manta
-      const campusCenter = [-0.9537, -80.7343];
+      const campusCenter: [number, number] = [-0.9537, -80.7343];
       const mapUbicacion = new MapComponent('mapUbicacion', campusCenter, 16).init();
       
       if (posicion) {
         mapUbicacion.addMarker(
-          parseFloat(posicion.latitud),
-          parseFloat(posicion.longitud),
+          parseFloat(String(posicion.latitud)),
+          parseFloat(String(posicion.longitud)),
           `<div style="text-align: center;">
             <strong style="font-size: 1.1rem;">🚌 Carrito #${carrito.numero}</strong><br>
             <span style="font-size: 0.9rem; color: #10b981;">● En operación</span>
@@ -208,16 +208,16 @@ export async function DetalleCarritoEvents(id) {
     if (document.getElementById('mapRuta') && horarios.length > 0) {
       const rutaId = horarios[0].ruta_id;
       const rutas = await getRutas();
-      const ruta = rutas.find(r => r.id === rutaId);
+      const ruta = rutas.find((r: any) => r.id === rutaId);
       
       if (ruta && ruta.ruta_paradas) {
         // Centro del campus ULEAM
         const mapRuta = new MapComponent('mapRuta', [-0.9537, -80.7343], 15).init();
         
-        const coordinates = [];
-        const paradasHTML = [];
+        const coordinates: any[] = [];
+        const paradasHTML: string[] = [];
         
-        ruta.ruta_paradas.forEach((rp, index) => {
+        ruta.ruta_paradas.forEach((rp: any, index: number) => {
           const parada = rp.paradas;
           if (parada) {
             const lat = parseFloat(parada.latitud);
@@ -337,7 +337,7 @@ export async function DetalleCarritoEvents(id) {
         }
         
         // Función global para centrar el mapa
-        window.centrarMapa = (lat, lng) => {
+        (window as any).centrarMapa = (lat: number, lng: number) => {
           mapRuta.setView(lat, lng, 18);
         };
       }

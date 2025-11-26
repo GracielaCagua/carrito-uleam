@@ -1,10 +1,10 @@
-import { Navbar } from '../../components/Navbar.js';
-import { getHorarios, createHorario, updateHorario, deleteHorario } from '../../services/horarios.js';
-import { getCarritos } from '../../services/carritos.js';
-import { getRutas } from '../../services/rutas.js';
-import { showAlert, showConfirm, showLoading, closeLoading, formatTime, getDiasEspanol } from '../../utils/helpers.js';
+import { Navbar } from '../../components/Navbar';
+import { getHorarios, createHorario, updateHorario, deleteHorario } from '../../services/horarios';
+import { getCarritos } from '../../services/carritos';
+import { getRutas } from '../../services/rutas';
+import { showAlert, showConfirm, showLoading, closeLoading, formatTime, getDiasEspanol } from '../../utils/helpers';
 
-let horarioEdit = null;
+let horarioEdit: string | number | null = null;
 
 export async function GestionHorarios() {
   showLoading();
@@ -45,7 +45,7 @@ export async function GestionHorarios() {
                 </tr>
               </thead>
               <tbody>
-                ${horarios.map(horario => `
+                ${horarios.map((horario: any) => `
                   <tr>
                     <td>
                       <span class="badge badge-info">Carrito #${horario.carritos.numero}</span>
@@ -79,7 +79,7 @@ export async function GestionHorarios() {
                 <label class="form-label">Carrito</label>
                 <select id="carrito_id" class="form-select" required>
                   <option value="">Seleccionar carrito</option>
-                  ${carritos.map(c => `
+                  ${carritos.map((c: any) => `
                     <option value="${c.id}">Carrito #${c.numero}</option>
                   `).join('')}
                 </select>
@@ -89,7 +89,7 @@ export async function GestionHorarios() {
                 <label class="form-label">Ruta</label>
                 <select id="ruta_id" class="form-select" required>
                   <option value="">Seleccionar ruta</option>
-                  ${rutas.map(r => `
+                  ${rutas.map((r: any) => `
                     <option value="${r.id}">${r.nombre}</option>
                   `).join('')}
                 </select>
@@ -163,7 +163,7 @@ export async function GestionHorariosEvents() {
     e.preventDefault();
     
     const diasCheckboxes = document.querySelectorAll('.dia-checkbox:checked');
-    const dias = Array.from(diasCheckboxes).map(cb => cb.value);
+    const dias = Array.from(diasCheckboxes).map((cb: any) => cb.value);
     
     if (dias.length === 0) {
       showAlert('Error', 'Debes seleccionar al menos un día', 'warning');
@@ -171,11 +171,12 @@ export async function GestionHorariosEvents() {
     }
     
     const data = {
-      carrito_id: parseInt(document.getElementById('carrito_id').value),
-      ruta_id: parseInt(document.getElementById('ruta_id').value),
+      carrito_id: parseInt((document.getElementById('carrito_id') as HTMLSelectElement).value),
+      ruta_id: parseInt((document.getElementById('ruta_id') as HTMLSelectElement).value),
       dias_semana: dias,
-      hora_inicio: document.getElementById('hora_inicio').value,
-      hora_fin: document.getElementById('hora_fin').value};
+      hora_inicio: (document.getElementById('hora_inicio') as HTMLInputElement).value,
+      hora_fin: (document.getElementById('hora_fin') as HTMLInputElement).value
+    };
     
     try {
       if (horarioEdit) {
@@ -195,46 +196,55 @@ export async function GestionHorariosEvents() {
   });
 }
 
-window.openHorarioModal = () => {
+(window as any).openHorarioModal = () => {
   horarioEdit = null;
-  document.getElementById('modalTitle').textContent = 'Nuevo Horario';
-  document.getElementById('horarioForm').reset();
-  document.querySelectorAll('.dia-checkbox').forEach(cb => cb.checked = false);
-  document.getElementById('horarioModal').style.display = 'flex';
+  const modalTitle = document.getElementById('modalTitle');
+  const form = document.getElementById('horarioForm') as HTMLFormElement;
+  const modal = document.getElementById('horarioModal') as HTMLDivElement;
+  
+  if (modalTitle) modalTitle.textContent = 'Nuevo Horario';
+  if (form) form.reset();
+  
+  document.querySelectorAll('.dia-checkbox').forEach((cb: any) => cb.checked = false);
+  if (modal) modal.style.display = 'flex';
 };
 
-window.closeHorarioModal = () => {
-  document.getElementById('horarioModal').style.display = 'none';
+(window as any).closeHorarioModal = () => {
+  const modal = document.getElementById('horarioModal') as HTMLDivElement;
+  if (modal) modal.style.display = 'none';
 };
 
-window.editHorario = async (id) => {
+(window as any).editHorario = async (id: string | number) => {
   try {
     const horarios = await getHorarios();
-    const horario = horarios.find(h => h.id === id);
+    const horario = horarios.find((h: any) => h.id === id);
     
     if (!horario) {
       throw new Error('Horario no encontrado');
     }
     
     horarioEdit = id;
-    document.getElementById('modalTitle').textContent = 'Editar Horario';
-    document.getElementById('carrito_id').value = horario.carrito_id;
-    document.getElementById('ruta_id').value = horario.ruta_id;
-    document.getElementById('hora_inicio').value = horario.hora_inicio;
-    document.getElementById('hora_fin').value = horario.hora_fin;
+    const modalTitle = document.getElementById('modalTitle');
+    if (modalTitle) modalTitle.textContent = 'Editar Horario';
     
-    document.querySelectorAll('.dia-checkbox').forEach(cb => {
+    (document.getElementById('carrito_id') as HTMLSelectElement).value = String(horario.carrito_id);
+    (document.getElementById('ruta_id') as HTMLSelectElement).value = String(horario.ruta_id);
+    (document.getElementById('hora_inicio') as HTMLInputElement).value = horario.hora_inicio;
+    (document.getElementById('hora_fin') as HTMLInputElement).value = horario.hora_fin;
+    
+    document.querySelectorAll('.dia-checkbox').forEach((cb: any) => {
       cb.checked = horario.dias_semana.includes(cb.value);
     });
     
-    document.getElementById('horarioModal').style.display = 'flex';
+    const modal = document.getElementById('horarioModal') as HTMLDivElement;
+    if (modal) modal.style.display = 'flex';
   } catch (error) {
     console.error('Error:', error);
     showAlert('Error', 'No se pudo cargar el horario', 'error');
   }
 };
 
-window.deleteHorarioConfirm = async (id) => {
+(window as any).deleteHorarioConfirm = async (id: string | number) => {
   const confirmed = await showConfirm(
     '¿Eliminar horario?',
     'Esta acción no se puede deshacer'

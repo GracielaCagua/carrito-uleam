@@ -1,16 +1,25 @@
-import { supabase } from '../config/supabase.js';
+import { supabase } from '../config/supabase';
 
-export const getCarritos = async () => {
+interface Carrito {
+  id: string | number;
+  numero: number;
+  capacidad: number;
+  estado: string;
+  descripcion?: string;
+  created_at?: string;
+}
+
+export const getCarritos = async (): Promise<Carrito[]> => {
   const { data, error } = await supabase
     .from('carritos')
     .select('*')
     .order('numero', { ascending: true });
 
   if (error) throw error;
-  return data;
+  return data || [];
 };
 
-export const getCarritoById = async (id) => {
+export const getCarritoById = async (id: string | number): Promise<Carrito> => {
   const { data, error } = await supabase
     .from('carritos')
     .select('*')
@@ -21,7 +30,7 @@ export const getCarritoById = async (id) => {
   return data;
 };
 
-export const createCarrito = async (carrito) => {
+export const createCarrito = async (carrito: Omit<Carrito, 'id' | 'created_at'>): Promise<Carrito> => {
   const { data, error } = await supabase
     .from('carritos')
     .insert([carrito])
@@ -32,7 +41,7 @@ export const createCarrito = async (carrito) => {
   return data;
 };
 
-export const updateCarrito = async (id, carrito) => {
+export const updateCarrito = async (id: string | number, carrito: Partial<Carrito>): Promise<Carrito> => {
   const { data, error } = await supabase
     .from('carritos')
     .update(carrito)
@@ -44,7 +53,7 @@ export const updateCarrito = async (id, carrito) => {
   return data;
 };
 
-export const deleteCarrito = async (id) => {
+export const deleteCarrito = async (id: string | number): Promise<void> => {
   const { error } = await supabase
     .from('carritos')
     .delete()
